@@ -1,0 +1,7 @@
+[Unit]
+Description=Cloud-init target
+Documentation=https://github.com/lunar-linux/lunar-cloud-init
+Wants=cloud-init-local.service cloud-init.service cloud-final.service
+
+[Install]
+WantedBy=multi-user.target

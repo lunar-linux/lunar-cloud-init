@@ -1,0 +1,6 @@
+Files named *.cfg in this directory are read after /etc/cloud/cloud.cfg in
+lexical order; each replaces the top-level keys it sets. For example, to stop
+cloud-init from touching the network configuration:
+
+  # /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+  network: {config: disabled}

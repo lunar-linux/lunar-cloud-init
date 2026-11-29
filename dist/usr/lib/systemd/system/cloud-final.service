@@ -1,0 +1,18 @@
+[Unit]
+Description=Cloud-init: final stage (runcmd, user scripts)
+Documentation=https://github.com/lunar-linux/lunar-cloud-init
+After=cloud-init.service network-online.target sshd.service
+Wants=network-online.target
+ConditionPathExists=/run/cloud-init/enabled
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/cloud-init modules --mode final
+RemainAfterExit=yes
+TimeoutSec=0
+KillMode=process
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=cloud-init.target

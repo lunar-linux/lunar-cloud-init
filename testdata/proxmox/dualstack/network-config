@@ -1,0 +1,18 @@
+version: 1
+config:
+    - type: physical
+      name: eth0
+      mac_address: 'bc:24:11:ce:f3:bc'
+      subnets:
+      - type: static
+        address: '192.168.210.50'
+        netmask: '255.255.255.0'
+        gateway: '192.168.210.1'
+      - type: static6
+        address: '2001:db8:210::50/64'
+        gateway: '2001:db8:210::1'
+    - type: nameserver
+      address:
+      - '192.168.2.1'
+      search:
+      - 'example.com'

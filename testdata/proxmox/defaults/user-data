@@ -1,0 +1,9 @@
+#cloud-config
+hostname: lunar-test
+manage_etc_hosts: true
+fqdn: lunar-test
+chpasswd:
+  expire: False
+users:
+  - default
+package_upgrade: true

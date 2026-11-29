@@ -1,0 +1,14 @@
+#cloud-config
+hostname: lunar-cloudinit-test
+manage_etc_hosts: true
+fqdn: lunar-cloudinit-test
+user: admin
+password: $5$ZUz8ThQP$31nwwuABrlh.n2Yk3tO11m2UilHI97XriSEvpKhE6r0
+ssh_authorized_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFn8SoN7C9XW/DPu0hiy7iVT5G05QZ4D/tNAb7css8wM fixture@lunar-cloud-init
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKO/pPDBfC7dWB0rFLaXNAYgYuQl2l8+dPOKMHPJxREK fixture2@lunar-cloud-init
+chpasswd:
+  expire: False
+users:
+  - default
+package_upgrade: true

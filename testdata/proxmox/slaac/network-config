@@ -1,0 +1,13 @@
+version: 1
+config:
+    - type: physical
+      name: eth0
+      mac_address: 'bc:24:11:ce:f3:bc'
+      subnets:
+      - type: dhcp4
+      - type: ipv6_slaac
+    - type: nameserver
+      address:
+      - '192.168.2.1'
+      search:
+      - 'example.com'

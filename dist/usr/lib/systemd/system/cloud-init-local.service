@@ -1,0 +1,22 @@
+[Unit]
+Description=Cloud-init: local stage (seed, network config, hostname, disk growth)
+Documentation=https://github.com/lunar-linux/lunar-cloud-init
+DefaultDependencies=no
+Wants=network-pre.target
+After=systemd-remount-fs.service local-fs.target
+Before=network-pre.target systemd-networkd.service shutdown.target sysinit.target
+Conflicts=shutdown.target
+RequiresMountsFor=/var/lib/cloud
+ConditionPathExists=!/etc/cloud/cloud-init.disabled
+ConditionKernelCommandLine=!cloud-init=disabled
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/cloud-init init --local
+RemainAfterExit=yes
+TimeoutSec=0
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=cloud-init.target

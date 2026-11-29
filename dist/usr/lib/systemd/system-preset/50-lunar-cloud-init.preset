@@ -1,0 +1,5 @@
+# lunar-cloud-init: inert without a NoCloud seed, so safe to enable everywhere
+enable cloud-init.target
+enable cloud-init-local.service
+enable cloud-init.service
+enable cloud-final.service

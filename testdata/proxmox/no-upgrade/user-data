@@ -1,0 +1,9 @@
+#cloud-config
+hostname: lunar-cloudinit-test
+manage_etc_hosts: true
+fqdn: lunar-cloudinit-test
+user: lunar
+chpasswd:
+  expire: False
+users:
+  - default

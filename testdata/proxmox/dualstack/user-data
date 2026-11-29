@@ -1,0 +1,12 @@
+#cloud-config
+hostname: lunar-cloudinit-test
+manage_etc_hosts: true
+fqdn: lunar-cloudinit-test.example.com
+user: lunar
+ssh_authorized_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMpcloYyLntJHr4fPUSejjjCE8cI09t8v5+zwlpNzTve ratler@Stefans-MacBook-Air.local
+  - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDR2zveIiOrsLl/atFoMq+nif6VlrS0WCuui12SK27ZrcRHRMtZWHhe4yPB+bXxdA+QdS+S5CN1zaBrM9IgNGcIwKI2zD+IL+9eU4P+kWXxPOufp0b2m7jRrcrucgaVJUEy4xUzlzzJzLvvQUWp2qIn/OtSDAAC/UVTB5LlS/puZ7eZnbnPOcGlz+zMQy2xtr/1qO6yexCuC/x/pKjIzVVyl7m71YRwHqlbI7iZdsGJY86o/FQTne7b+gqJ4JMg4FOR++8zM7b3RrcauvySVUQcWEis/XHO3XFQbvkUAxABLp3T0HxZGkpVF4dstsSnWVfZhKDG5eDbcN4W0RzbzV4QJQwWzJD14dDVnOnSveET7Z/AftZ6wTnmWfmpzhpWNPjd8H/kL7YEah1wzUN5RemQweW1cK1USq6AG7Ud6tIQjzYeK0Wjv/h4leulwDF4P0KxpRQba7cWExOlNAL8jmrTqU/NaANXqBIcawf3GI4uuZoLlyK3T5TxutFPNJy8Ks1wrOlDVnSA67pi+yyZUlxvq6Lw0vaXB4YZ2r++BPklBoMSfziTcPzC3b16pPwyI9wvolzNYP+8LXt2iM7kBGCwxRjguG3JiL/hWfD6rmxCT/umSd1V6wd6ZhoBChOFBIwM+F/7dwd/O7+diXiQg3IGzTQyDbnbs8lhJHe/GiF4Ew== cardno:20 136 143
+chpasswd:
+  expire: False
+users:
+  - default

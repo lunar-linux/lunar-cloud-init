@@ -1,0 +1,18 @@
+[Unit]
+Description=Cloud-init: network stage (users, SSH keys, passwords, files)
+Documentation=https://github.com/lunar-linux/lunar-cloud-init
+Wants=network-pre.target
+After=cloud-init-local.service systemd-networkd-wait-online.service
+Before=network-online.target sshd.service sshd-keys.service systemd-user-sessions.service
+ConditionPathExists=/run/cloud-init/enabled
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/cloud-init init
+RemainAfterExit=yes
+TimeoutSec=0
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=cloud-init.target

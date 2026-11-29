@@ -1,0 +1,22 @@
+version: 1
+config:
+    - type: physical
+      name: eth0
+      mac_address: 'bc:24:11:ce:f3:bc'
+      subnets:
+      - type: static
+        address: '192.168.210.50'
+        netmask: '255.255.255.0'
+        gateway: '192.168.210.1'
+    - type: physical
+      name: eth1
+      mac_address: 'bc:24:11:a3:92:fb'
+      subnets:
+      - type: static
+        address: '10.99.0.5'
+        netmask: '255.255.255.0'
+    - type: nameserver
+      address:
+      - '192.168.2.1'
+      search:
+      - 'outofspace.wtf'
