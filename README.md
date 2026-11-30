@@ -58,6 +58,27 @@ hostname and network are applied again, and the SSH host keys are regenerated
   when no IP is configured, the first NIC uses DHCP. `network: {config: disabled}`
   turns all of this off.
 
+## Unattended installs (`installer-plan`)
+
+On the Lunar installer ISO, `cloud-init installer-plan --out DIR` reads the seed's
+`autoinstall:` section (Ubuntu's field names, schema version 1), checks it, picks the
+install disk and writes a plan for `lunar-autoinstall`:
+
+| File                                    | Content                                                                                                                                                                      |
+|-----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `plan.sh`                               | `KEY='value'` lines to source: `DISK`, `SWAP_SIZE_MB`, `KEYMAP`, `ILANG`, `TZ`, `SSHD`, `SHUTDOWN`, `CPU`, `CONSOLE_ARGS`, `INSTANCE_ID`, `AUTOINSTALL_FLAG`, `PLAN_VERSION` |
+| `seed/meta-data`, `seed/network-config` | copied from the seed unchanged                                                                                                                                               |
+| `seed/user-data`                        | cloud-config for the installed system, without `autoinstall:`                                                                                                                |
+| `late-commands.sh`                      | the late-commands, one per line                                                                                                                                              |
+| `summary.txt`                           | disk, layout, settings, users and key fingerprints                                                                                                                           |
+
+Exit status: 0 plan written; 1 invalid seed (every problem is listed and nothing is
+written); 2 no seed, or a seed without `autoinstall:`. Unlike the first-boot stages,
+any unknown key is an error here, so a typo never reaches the disk. On an installed
+system, a top-level `autoinstall:` key is ignored without a warning.
+
+The schema and the installer side are documented in lunar-iso (`docs/autoinstall.md`).
+
 ## Building
 
 ```

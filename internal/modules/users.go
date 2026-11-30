@@ -34,8 +34,8 @@ type user struct {
 }
 
 // usersFromConfig expands the users: list ("default", names, mappings).
-func usersFromConfig(c *Context) ([]user, error) {
-	raw, set := c.Cfg.Get("users")
+func usersFromConfig(cfg config.Config) ([]user, error) {
+	raw, set := cfg.Get("users")
 	if !set || raw == nil {
 		raw = []any{"default"}
 	}
@@ -73,7 +73,7 @@ func usersFromConfig(c *Context) ([]user, error) {
 		switch x := e.(type) {
 		case string:
 			if x == "default" {
-				u, err = parseUser(defaultUser(c.Cfg))
+				u, err = parseUser(defaultUser(cfg))
 				u.IsDefault = true
 			} else {
 				u, err = parseUser(map[string]any{"name": x})
@@ -148,7 +148,7 @@ func runUsersGroups(c *Context) error {
 	if err := createGroups(c); err != nil {
 		return err
 	}
-	users, err := usersFromConfig(c)
+	users, err := usersFromConfig(c.Cfg)
 	if err != nil {
 		return err
 	}
