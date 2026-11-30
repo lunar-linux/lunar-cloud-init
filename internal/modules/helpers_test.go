@@ -3,6 +3,8 @@ package modules
 import (
 	"io/fs"
 	"testing"
+
+	"github.com/lunar-linux/lunar-cloud-init/internal/config"
 )
 
 func TestBuildScript(t *testing.T) {
@@ -92,5 +94,17 @@ func TestSetSSHDOption(t *testing.T) {
 	}
 	if !hasDropInInclude("Include /etc/ssh/sshd_config.d/*.conf\n") {
 		t.Error("Include not detected")
+	}
+}
+
+func TestAutoinstallKeyIgnored(t *testing.T) {
+	// a seed CD left attached after an unattended install must not make
+	// cloud-init status report an unsupported key
+	cfg, err := config.Parse([]byte("hostname: x\nautoinstall:\n  version: 1\nbogus: 1\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := UnknownKeys(cfg); len(got) != 1 || got[0] != "bogus" {
+		t.Errorf("UnknownKeys = %v, want [bogus]", got)
 	}
 }

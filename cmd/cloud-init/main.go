@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/lunar-linux/lunar-cloud-init/internal/config"
+	"github.com/lunar-linux/lunar-cloud-init/internal/installer"
 	"github.com/lunar-linux/lunar-cloud-init/internal/logx"
 	"github.com/lunar-linux/lunar-cloud-init/internal/modules"
 	"github.com/lunar-linux/lunar-cloud-init/internal/runner"
@@ -36,6 +37,12 @@ commands:
   query KEY | --all         show instance data (instance-id, local-hostname,
                             datasource, ds, userdata)
   version                   print the version
+
+Lunar extensions:
+  installer-plan --out DIR [--seed DIR] [--sys DIR] [--cmdline FILE]
+                            validate the seed's autoinstall: section and write
+                            an install plan for the Lunar installer (exit 0 plan
+                            written, 1 invalid, 2 no seed or no autoinstall:)
 `
 
 func main() {
@@ -102,6 +109,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdClean(root, rest, stdout, stderr)
 	case "query":
 		return cmdQuery(root, rest, stdout, stderr)
+	case "installer-plan":
+		return cmdInstallerPlan(root, rest, stderr)
 	case "version":
 		fmt.Fprintf(stdout, "cloud-init %s (lunar-cloud-init)\n", version)
 		return 0
@@ -350,4 +359,24 @@ func cmdQuery(root *sysroot.Root, args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, string(out))
 	}
 	return 0
+}
+
+func cmdInstallerPlan(root *sysroot.Root, args []string, stderr io.Writer) int {
+	fs := flag.NewFlagSet("installer-plan", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	out := fs.String("out", "", "directory to write the plan to (required)")
+	seed := fs.String("seed", "", "read the seed from this directory instead of looking for one")
+	sys := fs.String("sys", "", "sysfs mount point (default /sys)")
+	cmdline := fs.String("cmdline", "", "kernel command line file (default /proc/cmdline)")
+	if fs.Parse(args) != nil {
+		return installer.ExitInvalid
+	}
+	if *out == "" || fs.NArg() > 0 {
+		fmt.Fprintln(stderr, "usage: cloud-init installer-plan --out DIR [--seed DIR] [--sys DIR] [--cmdline FILE]")
+		return installer.ExitInvalid
+	}
+	return installer.Run(context.Background(), installer.Options{
+		Root: root, Runner: runner.Exec{}, Out: *out, SeedDir: *seed,
+		Sys: *sys, CmdlineFile: *cmdline, Version: version, Stderr: stderr,
+	})
 }

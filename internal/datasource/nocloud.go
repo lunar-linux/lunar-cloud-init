@@ -31,6 +31,7 @@ const (
 // Seed is the content of a NoCloud seed.
 type Seed struct {
 	Source        string // human readable, e.g. "NoCloud [seed=/dev/sr0]"
+	Device        string // block device the seed was read from, if any
 	InstanceID    string
 	LocalHostname string
 	MetaData      config.Config
@@ -139,12 +140,19 @@ type Detector struct {
 	Root   *sysroot.Root
 	Runner runner.Runner
 	Log    *logx.Logger
+	// Cmdline replaces the kernel command line read from /proc/cmdline
+	// when set (cloud-init installer-plan --cmdline).
+	Cmdline string
 }
 
 // Detect returns the first seed found, or nil when there is none. It never
 // touches the network and never waits.
 func (d *Detector) Detect(ctx context.Context) (*Seed, error) {
-	cl := ParseCmdline(d.Root.ReadString(CmdlineFile))
+	cmdline := d.Cmdline
+	if cmdline == "" {
+		cmdline = d.Root.ReadString(CmdlineFile)
+	}
+	cl := ParseCmdline(cmdline)
 	ds := cl.DS
 	if !ds.NoCloud {
 		ds = ParseDS(d.Root.ReadString(SMBIOSSerial))
@@ -258,5 +266,9 @@ func (d *Detector) readDevice(ctx context.Context, dev string) (*Seed, error) {
 		return nil, err
 	}
 	defer d.Runner.Run(ctx, runner.Cmd{Name: "umount", Args: []string{mnt}})
-	return ReadDir(mnt, "NoCloud [seed="+dev+"]")
+	s, err := ReadDir(mnt, "NoCloud [seed="+dev+"]")
+	if s != nil {
+		s.Device = dev
+	}
+	return s, err
 }

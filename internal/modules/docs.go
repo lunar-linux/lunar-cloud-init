@@ -36,6 +36,7 @@ var keyDocs = map[string]string{
 	"runcmd":                    "Commands run once per instance in the final stage.",
 	"system_info":               "`default_user` (merged field by field across config files).",
 	"lunar":                     "Lunar-specific settings: `allow_package_upgrade` (default false).",
+	"autoinstall":               "Unattended install settings, read by `cloud-init installer-plan` on the Lunar installer ISO. Ignored without a warning on an installed system.",
 }
 
 // SupportedKeysMarkdown renders docs/supported-keys.md.
@@ -53,7 +54,7 @@ func SupportedKeysMarkdown() string {
 			rows = append(rows, row{k, m.Name, m.Stage.String(), string(m.Freq)})
 		}
 	}
-	for _, k := range []string{"system_info", "lunar"} {
+	for _, k := range []string{"system_info", "lunar", "autoinstall"} {
 		rows = append(rows, row{k, "-", "all", "-"})
 	}
 	sort.Slice(rows, func(i, j int) bool { return rows[i].key < rows[j].key })

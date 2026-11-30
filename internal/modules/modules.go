@@ -118,6 +118,9 @@ var systemKeys = []string{
 	"system_info", "lunar", "datasource", "datasource_list",
 	"cloud_init_modules", "cloud_config_modules", "cloud_final_modules",
 	"merge_how", "merge_type", "_doc",
+	// read by "cloud-init installer-plan" on the live installer; an
+	// installed system ignores it, as upstream does
+	"autoinstall",
 }
 
 // KnownKeys returns every supported top-level key.

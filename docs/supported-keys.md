@@ -8,6 +8,7 @@ User-data must be `#cloud-config` or a `#!` script (run once per instance in the
 
 | Key | Module | Stage | Frequency | Notes |
 |---|---|---|---|---|
+| `autoinstall` | - | all | - | Unattended install settings, read by `cloud-init installer-plan` on the Lunar installer ISO. Ignored without a warning on an installed system. |
 | `bootcmd` | bootcmd | network | always | Commands run on every boot in the network stage (string: shell line, list: argv). |
 | `chpasswd` | set_passwords | network | once-per-instance | `expire` (default true; only applied to plain-text passwords), `users: [{name, password, type: hash\|text}]`, legacy `list`. Random passwords are not supported. |
 | `disable_root` | ssh | network | once-per-instance | Default true: root's authorized_keys get a command that tells the user to log in as the default user. |
