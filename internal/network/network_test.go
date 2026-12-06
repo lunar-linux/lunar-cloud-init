@@ -82,3 +82,42 @@ func TestParseErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestV2MatchNameAndDriver(t *testing.T) {
+	cfg, warns, err := Parse([]byte(`
+version: 2
+ethernets:
+  lan:
+    match: {name: "en*"}
+    dhcp4: true
+  wan:
+    match: {driver: virtio_net, macaddress: "AA:BB:CC:DD:EE:01"}
+    dhcp4: true
+  odd:
+    match: {name: "eth1", pci: "0000:00:03.0"}
+    dhcp4: true
+  plain:
+    dhcp4: true
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(warns) != 1 || !strings.Contains(warns[0], "pci") {
+		t.Fatalf("warnings %q", warns)
+	}
+	match := map[string]string{}
+	for _, f := range RenderNetworkd(cfg) {
+		m := f.Content[strings.Index(f.Content, "[Match]\n")+len("[Match]\n"):]
+		match[f.Path] = m[:strings.Index(m, "\n\n")]
+	}
+	for path, want := range map[string]string{
+		NetworkdDir + "/" + FilePrefix + "lan.network":   "Name=en*",
+		NetworkdDir + "/" + FilePrefix + "wan.network":   "MACAddress=aa:bb:cc:dd:ee:01\nDriver=virtio_net",
+		NetworkdDir + "/" + FilePrefix + "odd.network":   "Name=eth1",
+		NetworkdDir + "/" + FilePrefix + "plain.network": "Name=plain",
+	} {
+		if got, ok := match[path]; !ok || got != want {
+			t.Errorf("%s [Match] = %q; want %q (files: %v)", path, got, want, match)
+		}
+	}
+}

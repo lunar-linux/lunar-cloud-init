@@ -22,6 +22,8 @@ type Config struct {
 type Interface struct {
 	Name      string // name from the config (Proxmox: eth0); used for the file name
 	MAC       string // lower-case; preferred for matching
+	MatchName string // v2 match.name: interface name or glob
+	Driver    string // v2 match.driver: kernel driver name or glob
 	MTU       int
 	DHCP4     bool
 	DHCP6     bool
@@ -271,6 +273,15 @@ func parseV2(doc config.Config) (*Config, []string, error) {
 		}
 		c := config.Config(m)
 		ifc := Interface{Name: name}
+		for _, mk := range config.Config(c.Map("match")).Keys() {
+			switch mk {
+			case "macaddress", "name", "driver":
+			default:
+				warns = append(warns, fmt.Sprintf("network-config v2 %s: match %q is not supported; skipped", name, mk))
+			}
+		}
+		ifc.MatchName, _ = c.String("match", "name")
+		ifc.Driver, _ = c.String("match", "driver")
 		if mac, ok := c.String("match", "macaddress"); ok {
 			ifc.MAC = strings.ToLower(mac)
 		} else if mac, ok := c.String("macaddress"); ok {
