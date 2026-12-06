@@ -29,6 +29,8 @@ and makes `cloud-init status` exit 2. Nothing is skipped silently.
 
 The units are enabled on every Lunar system through a systemd preset. Without a seed
 the local stage finds nothing within a few milliseconds and the later stages don't run.
+The local stage pulls in `network-online.target` only when it finds a seed, so a system
+without one never waits on `systemd-networkd-wait-online`.
 Seeds are only looked for locally, and the agent never waits on the network:
 
 1. `ds=nocloud;s=file:///path/` on the kernel command line or in the SMBIOS serial

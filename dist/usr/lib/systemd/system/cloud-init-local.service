@@ -13,6 +13,10 @@ ConditionKernelCommandLine=!cloud-init=disabled
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/cloud-init init --local
+# Wait for the network only when there is a seed: pulling in
+# network-online.target unconditionally stalls every boot without one on
+# systemd-networkd-wait-online when no link is configured
+ExecStartPost=-/bin/sh -c 'test -e /run/cloud-init/enabled || exit 0; exec systemctl start --no-block network-online.target'
 RemainAfterExit=yes
 TimeoutSec=0
 StandardOutput=journal+console
