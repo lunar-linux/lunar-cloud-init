@@ -51,11 +51,19 @@ func renderInterface(ifc Interface, global DNS) string {
 	var b strings.Builder
 	b.WriteString(header)
 	b.WriteString("[Match]\n")
+	// Explicit v2 match keys all apply (networkd ANDs them). Otherwise
+	// Proxmox names NICs eth0, eth1...; Lunar uses predictable names, so
+	// never match by the configured name when a MAC is known.
 	if ifc.MAC != "" {
-		// Proxmox names NICs eth0, eth1...; Lunar uses predictable names, so
-		// never match by the configured name when a MAC is known.
 		fmt.Fprintf(&b, "MACAddress=%s\n", ifc.MAC)
-	} else {
+	}
+	if ifc.MatchName != "" {
+		fmt.Fprintf(&b, "Name=%s\n", ifc.MatchName)
+	}
+	if ifc.Driver != "" {
+		fmt.Fprintf(&b, "Driver=%s\n", ifc.Driver)
+	}
+	if ifc.MAC == "" && ifc.MatchName == "" && ifc.Driver == "" {
 		fmt.Fprintf(&b, "Name=%s\n", ifc.Name)
 	}
 	if ifc.MTU > 0 {

@@ -55,7 +55,9 @@ hostname and network are applied again, and the SSH host keys are regenerated
   source-based distribution it would rebuild everything on every clone. Enable it with
   `lunar: {allow_package_upgrade: true}`.
 - **Network** is written as systemd-networkd `.network` files that match NICs by MAC.
-  Proxmox calls them `eth0`, but Lunar uses predictable names. DNS goes through
+  Proxmox calls them `eth0`, but Lunar uses predictable names. Version 2 configs can
+  also match by `name` and `driver` (globs, as in networkd); other `match` keys are
+  skipped with a warning. DNS goes through
   systemd-resolved. If network-config has no interfaces, which is what Proxmox sends
   when no IP is configured, the first NIC uses DHCP. `network: {config: disabled}`
   turns all of this off.
